@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src 'self' https://api.your-mission-shield-domain.example; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Weather Historical Shield Lite — App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="space-background" aria-hidden="true">
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="solar-rays"></div>
+  </div>
+
+  <div class="app-frame">
+    <aside class="rail">
+      <button id="mobileMenuBtn" class="mobile-menu" type="button" aria-label="Toggle navigation">☰</button>
+
+      <button class="brand-card" type="button" data-page="dashboard" aria-label="Open Historical Archive">
+        <span class="brand-eyebrow">Space Weather</span>
+        <span class="brand-title">Historical Shield Lite</span>
+        <span class="brand-subtitle">Historical archive analysis</span>
+      </button>
+
+      <div id="railStatus" class="rail-status" aria-live="polite">
+        <span id="railStatusDot" class="status-dot"></span>
+        <span id="railStatusText">Historical archive only</span>
+      </div>
+
+      <nav class="rail-nav" aria-label="Application sections">
+        <button class="nav-item active" type="button" data-page="dashboard" aria-current="page">
+          <span class="nav-icon">📊</span>
+          <span>
+            <strong data-term="monitorTab">Historical Archive</strong>
+            <small>Archive window</small>
+          </span>
+        </button>
+        <button class="nav-item" type="button" data-page="mission" aria-current="false">
+          <span class="nav-icon">🛰️</span>
+          <span>
+            <strong data-term="missionTab">Mission</strong>
+            <small>Impact fit</small>
+          </span>
+        </button>
+        <button class="nav-item" type="button" data-page="replay" aria-current="false">
+          <span class="nav-icon">▶️</span>
+          <span>
+            <strong data-term="replayTab">Replay</strong>
+            <small>Storm story</small>
+          </span>
+        </button>
+        <button class="nav-item" type="button" data-page="briefs" aria-current="false">
+          <span class="nav-icon">📄</span>
+          <span>
+            <strong data-term="briefsTab">Briefs</strong>
+            <small>Edit + export</small>
+          </span>
+        </button>
+      </nav>
+
+      <div class="rail-card rail-promise">
+        <span class="mini-label">Quick workflow</span>
+        <strong>Historical archive evidence in one clear view.</strong>
+        <p>Load finalized archive windows, inspect coverage, rehearse mission impact, and share a scoped retrospective brief.</p>
+      </div>
+
+      <button id="advancedDrawerBtn" class="rail-scope" type="button" aria-expanded="false" aria-controls="advancedDrawer">
+        <span>⚙️</span>
+        <span><span data-term="advancedTab">Advanced</span> &amp; <span data-term="historyTab">history</span></span>
+      </button>
+
+      <button id="scopeDrawerBtn" class="rail-scope" type="button" aria-expanded="false" aria-controls="scopeDrawer">
+        <span>ⓘ</span>
+        <span data-term="educationalOnly">About &amp; limits</span>
+      </button>
+    </aside>
+
+    <div id="railScrim" class="rail-scrim" aria-hidden="true"></div>
+
+    <div class="main-shell">
+      <header class="command-bar">
+        <button id="commandMenuBtn" class="command-menu-btn" type="button" aria-label="Open navigation">☰</button>
+        <div class="title-block">
+          <div class="eyebrow-row">
+            <span class="eyebrow">Historical Shield Lite</span>
+            <span class="small-pill cyan" data-term="educationalOnly">Educational, not official</span>
+          </div>
+          <h1 id="pageTitle">Historical archive analysis</h1>
+          <p id="pageSubtitle">
+            Choose a finalized historical archive window, inspect coverage and gaps, then run retrospective models, optional backtest explanation, mission impact, and briefs from the same as-of context.
+          </p>
+        </div>
+
+        <div class="command-actions">
+          <div class="status-cluster" aria-label="Current state">
+            <span id="modeChip" class="chip">Historical archive</span>
+            <span id="freshnessChip" class="chip">Archive: pending</span>
+            <span id="riskChip" class="chip">Model: calculating</span>
+            <span id="officialChip" class="chip">Kp context: unknown</span>
+          </div>
+          <div class="view-controls" aria-label="View options">
+            <label class="view-control" for="appZoomSelect">
+              <span data-term="overviewZoom">Zoom</span>
+              <select id="appZoomSelect" aria-label="Application zoom">
+                <option value="1.5">150%</option>
+                <option value="1.25">125%</option>
+                <option value="1.1">110%</option>
+                <option value="1">100%</option>
+                <option value="0.9">90%</option>
+                <option value="0.85">85%</option>
+                <option value="0.75">75% overview</option>
+                <option value="0.67">67%</option>
+                <option value="0.5">50%</option>
+              </select>
+            </label>
+            <label class="pin-header-label" for="pinHeaderToggle">
+              <input id="pinHeaderToggle" type="checkbox" />
+              <span data-term="pinHeader">Pin header</span>
+            </label>
+          </div>
+          <div class="button-cluster">
+            <button id="refreshLiveBtn" class="btn btn-primary" type="button" data-term="runAnalysis"><span class="button-label">Load archive window</span></button>
+            <button id="quickBriefBtn" class="btn" type="button" data-term="missionBrief"><span class="button-label">Create brief</span></button>
+            <button id="advancedDrawerHeaderBtn" class="btn ghost" type="button" aria-expanded="false" aria-controls="advancedDrawer" data-term="advancedTab"><span class="button-label">Advanced</span></button>
+          </div>
+        </div>
+      </header>
+
+      <div id="modeBanner" class="mode-banner" hidden></div>
+
+      <section class="analysis-toolbar panel compact-panel current-evidence-toolbar" aria-labelledby="selectedRangeAnalysisTitle">
+        <div class="analysis-toolbar-header">
+          <div>
+            <span class="mini-label">Historical archive workflow</span>
+            <h2 id="selectedRangeAnalysisTitle">Historical evidence window &amp; backtest horizon</h2>
+            <p>Choose an archive window, resolution, feature window, optional withheld backtest horizon, and method once. Historical analysis loads archive rows, records coverage and gaps, and keeps future rows excluded from model inputs.</p>
+          </div>
+          <span id="analysisDirtyMessage" class="analysis-dirty-message" role="status" aria-live="polite">Settings ready. Load an archive window to create a historical run.</span>
+        </div>
+        <div class="analysis-toolbar-main">
+          <label class="field compact-field">
+            <span data-term="pastRange">Trailing archive window</span>
+            <select id="timeRangePreset">
+              <option value="30d" selected>Last 30 days</option>
+              <option value="60d">Last 60 days</option>
+              <option value="69d">Last 69 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="180d">Last 180 days</option>
+              <option value="1y">Last 1 year</option>
+              <option value="custom">Custom historical range…</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span data-term="dataInterval">Archive interval</span>
+            <select id="dataIntervalPreset">
+              <option value="native">Archive native</option>
+              <option value="1m">1 min</option>
+              <option value="5m" selected>5 min</option>
+              <option value="15m">15 min</option>
+              <option value="30m">30 min</option>
+              <option value="1h">1 hour</option>
+              <option value="3h">3 hours</option>
+              <option value="6h">6 hours</option>
+              <option value="1d">1 day</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span data-term="aggregation">Aggregation</span>
+            <select id="aggregationMode">
+              <option value="metricDefault" selected>Metric default</option>
+              <option value="latest">Latest in bucket</option>
+              <option value="mean">Mean</option>
+              <option value="median">Median</option>
+              <option value="min">Minimum</option>
+              <option value="max">Maximum</option>
+              <option value="peak">Peak / absolute max</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span data-term="featureWindow">Feature window</span>
+            <select id="featureWindowPreset">
+              <option value="auto" selected>Auto / recommended</option>
+              <option value="5">Last 5 min</option>
+              <option value="15">Last 15 min</option>
+              <option value="30">Last 30 min</option>
+              <option value="60">Last 1 hour</option>
+              <option value="120">Last 2 hours</option>
+              <option value="360">Last 6 hours</option>
+              <option value="720">Last 12 hours</option>
+              <option value="1440">Last 1 day</option>
+              <option value="4320">Last 3 days</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span data-term="educationalOutlook">Backtest horizon</span>
+            <select id="outlookHorizon">
+              <option value="0" selected>Off — retrospective summary only</option>
+              <option value="0.25">Withhold next 15 min</option>
+              <option value="0.5">Withhold next 30 min</option>
+              <option value="1">Withhold next 1 hour</option>
+              <option value="3">Withhold next 3 hours</option>
+              <option value="6">Withhold next 6 hours</option>
+              <option value="12">Withhold next 12 hours</option>
+              <option value="24">Withhold next 1 day</option>
+              <option value="48">Withhold next 2 days</option>
+              <option value="72">Withhold next 3 days</option>
+              <option value="168">Withhold next 7 days</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span data-term="forecaster">Historical method</span>
+            <select id="analysisMode">
+              <option value="rules">Clear rules only</option>
+              <option value="trend">Rules + trend</option>
+              <option value="analog">Rules + pattern match</option>
+              <option value="localMl">Local ML classifier (trained in-app, no key)</option>
+              <option value="geminiProviderMl">Gemini provider ML classifier (backend key)</option>
+              <option value="cloudmlGemini">AI explanation / backtest note (Gemini, optional)</option>
+              <option value="ensemble" selected>Historical ensemble: deterministic + Gemini provider ML + optional AI</option>
+              <option value="aiNarrative">AI explanation from historical results</option>
+            </select>
+          </label>
+
+
+          <label class="field compact-field archive-download-field">
+            <span>Recent SWPC/NCEI backfill</span>
+            <select id="archiveDownloadDays" aria-describedby="archiveDownloadControlsHelp">
+              <option value="7">Fast test — latest 7 days</option>
+              <option value="14">Balanced — latest 14 days</option>
+              <option value="35" selected>Full recent window — latest 35 days</option>
+              <option value="60">Extended — latest 60 days</option>
+              <option value="120">Deep recent — latest 120 days</option>
+            </select>
+          </label>
+
+          <label class="field compact-field toggle-field archive-download-toggle" for="archiveAutoDownload">
+            <span>Source downloads</span>
+            <span class="toggle-row">
+              <input id="archiveAutoDownload" type="checkbox" checked />
+              <span>Enable auto-download/backfill when loading</span>
+            </span>
+          </label>
+
+          <label class="field compact-field toggle-field archive-download-toggle" for="forceArchiveBackfill">
+            <span>Refresh behavior</span>
+            <span class="toggle-row">
+              <input id="forceArchiveBackfill" type="checkbox" />
+              <span>Force refresh/backfill on next load</span>
+            </span>
+          </label>
+
+          <div class="analysis-run-cluster archive-download-actions">
+            <button id="forceArchiveBackfillBtn" class="btn" type="button"><span class="button-label">Download selected coverage now</span></button>
+            <button id="cancelArchiveDownloadInlineBtn" class="btn ghost" type="button"><span class="button-label">Cancel download</span></button>
+            <span id="archiveDownloadControlsHelp" class="analysis-run-status">Choose how many archived NOAA/NCEI daily files the app may fetch for Bz/Bt/speed/density.</span>
+          </div>
+
+          <div class="analysis-run-cluster">
+            <button id="runAnalysisBtn" class="btn btn-primary" type="button" data-term="runAnalysis"><span class="button-label">Run historical analysis</span></button>
+            <span id="analysisRunStatus" class="analysis-run-status" role="status" aria-live="polite">Ready.</span>
+          </div>
+        </div>
+
+        <details id="customTimeRange" class="inline-details custom-time-range">
+          <summary>Custom historical range</summary>
+          <div class="form-grid compact">
+            <label class="field">
+              <span>Start UTC</span>
+              <input id="rangeStartUtc" type="datetime-local" aria-describedby="customRangeError" />
+            </label>
+            <label class="field">
+              <span>End UTC</span>
+              <input id="rangeEndUtc" type="datetime-local" aria-describedby="customRangeError" />
+            </label>
+            <button id="applyCustomRangeBtn" class="btn" type="button" data-term="pastRange"><span class="button-label">Apply custom historical range</span></button>
+          </div>
+          <p id="customRangeError" class="field-error custom-range-error" role="alert" aria-live="polite"></p>
+        </details>
+
+        <p id="rangeCoverageLine" class="range-coverage-line" aria-live="polite">
+          Archive window: last 30 days · Interval: 1 hour · Feature window: auto · Backtest: off · Method: historical ensemble.
+        </p>
+      </section>
+
+      <main class="content">
+        <section id="dashboard" class="page active" aria-labelledby="dashboardHeading">
+          <div class="hero-grid">
+            <article class="panel risk-hero">
+              <div class="panel-topline">
+                <span class="module-icon large">📊</span>
+                <span class="mini-label">Historical evidence from selected archive window</span>
+              </div>
+              <h2 id="dashboardHeading">Historical archive analysis</h2>
+              <p class="muted">
+                Current risk, Kp, Bz, solar wind, coverage, timeline, deterministic outlook, optional AI, mission impact, and briefs all share the same selected evidence window and run ID.
+              </p>
+
+              <div class="risk-label-context" aria-label="Model and official context">
+                <span id="modelLabelChip" class="tag info" data-term="deterministicModel">Model: Educational Calm</span>
+                <span id="officialScaleChip" class="tag info" data-term="noaaGScale">Official/Kp context: unknown</span>
+                <button id="gateChip" class="tag gate-chip" type="button" data-drawer="advanced" data-term="goNoGoAuthority"><span class="button-label">Gate: calculating</span></button>
+              </div>
+
+              <div id="riskBadge" class="risk-badge risk-calm">
+                <span class="risk-kicker">Model label</span>
+                <span class="risk-word">Educational Calm</span>
+                <span class="risk-caption">Quiet in this model</span>
+              </div>
+
+              <div class="risk-meta-grid">
+                <div>
+                  <span class="metric-label" data-term="kp">Geomagnetic index (Kp)</span>
+                  <strong id="dashScore" class="metric-value">0.0</strong>
+                  <small id="metricKpMeta" class="metric-subtext">—</small>
+                </div>
+                <div>
+                  <span class="metric-label" data-term="bz">Southward magnetic field (Bz)</span>
+                  <strong id="dashConfidence" class="metric-value">—</strong>
+                  <small id="metricBzMeta" class="metric-subtext">—</small>
+                </div>
+                <div>
+                  <span class="metric-label" data-term="solarWindSpeed">Solar-wind speed</span>
+                  <strong id="dashDataState" class="metric-value">Manual</strong>
+                  <small id="metricWindMeta" class="metric-subtext">—</small>
+                </div>
+              </div>
+
+              <div class="confidence-label">
+                <span data-term="modelConfidence">Model confidence</span>
+                <strong id="confidenceLabel">—</strong>
+              </div>
+              <div class="confidence-meter" aria-label="Model confidence meter">
+                <div id="confidenceFill" class="confidence-fill"></div>
+              </div>
+
+              <div class="action-strip">
+                <button class="btn btn-primary" type="button" data-action="refresh">Run historical analysis</button>
+                <button class="btn" type="button" data-page="mission">Mission impact</button>
+                <button class="btn" type="button" data-page="briefs">Brief</button>
+              </div>
+            </article>
+
+            <article class="panel visual-panel">
+              <div class="panel-topline">
+                <span class="mini-label">Evidence status map</span>
+                <span id="dashTimestamp" class="tiny-chip">Timestamp: —</span>
+              </div>
+
+              <div id="evidenceStatusCard" class="evidence-map" aria-label="Historical evidence status">
+                <div class="evidence-map-column">
+                  <span class="mini-label" data-term="kp">Estimated Kp now</span>
+                  <strong id="evidenceKp" class="evidence-number">—</strong>
+                  <span id="evidenceKpTrend" class="evidence-note">Trend pending</span>
+                </div>
+                <div id="evidenceRiskRing" class="evidence-risk-ring risk-calm">
+                  <span id="evidenceRiskWord">Calm</span>
+                  <small>Composite educational model</small>
+                </div>
+                <div class="evidence-map-column">
+                  <span class="mini-label" data-term="bz">Bz / wind evidence</span>
+                  <strong id="evidenceBzWind" class="evidence-number">—</strong>
+                  <span id="evidenceBzNote" class="evidence-note">Southward duration pending</span>
+                </div>
+                <div class="evidence-map-column full">
+                  <span class="mini-label" data-term="dataCoverage">Source and coverage</span>
+                  <div id="evidenceSourceChips" class="chip-list"></div>
+                </div>
+              </div>
+
+              <div id="limitCue" class="limit-cue compact">
+                <strong data-term="educationalOnly">Educational, not official.</strong> <span data-term="officialVerification">Verify official sources</span> for real decisions.
+              </div>
+              <div id="liveStatusLine" class="live-status-line" aria-live="polite">Ready to update historical evidence &amp; outlook.</div>
+            </article>
+          </div>
+
+          <article id="cloudMlForecasterPanel" class="panel cloudml-panel now-outlook-results" aria-labelledby="selectedRangeResultsTitle">
+            <div class="panel-topline">
+              <span class="module-icon">📈🤖</span>
+              <span class="mini-label" data-term="cloudmlGemini">Outlook for the same run</span>
+              <span id="cloudMlStatusChip" class="tiny-chip model-status off">Gemini service: not checked</span>
+            </div>
+
+            <h2 id="selectedRangeResultsTitle">Deterministic baseline + optional AI outlook</h2>
+            <p class="function-underline">
+              <strong>Key function:</strong>
+              One run context powers the headline, metric cards, timeline, deterministic baselines, optional <span data-term="cloudmlGemini">AI/Gemini outlook</span>, mission impact, briefs, export metadata, and provenance. AI is constrained to explain or rank events from the same data-definition, feature vector, selected-series digest, and deterministic model outputs.
+            </p>
+
+            <div class="cloudml-action-row">
+              <button id="testCloudMlBtn" class="btn" type="button" data-term="cloudmlGemini"><span class="button-label">Test AI service</span></button>
+              <button id="openCloudMlProvenanceBtn" class="btn" type="button" data-term="provenance"><span class="button-label">View provenance</span></button>
+            </div>
+
+            <div id="cloudMlForecastCards" class="analysis-summary-grid" role="status" aria-live="polite" aria-busy="false">
+              <div class="empty-state">No unified run has been created yet. Use Run historical analysis to render historical evidence, deterministic baselines, mission/brief context, and optional AI output.</div>
+            </div>
+
+            <details id="cloudMlProvenanceDetails" class="inline-details">
+              <summary><span data-term="cloudmlGemini">AI model card</span> and <span data-term="provenance">run provenance</span></summary>
+              <div id="cloudMlProvenanceCards" class="provenance-grid"></div>
+            </details>
+          </article>
+
+          <details class="dashboard-details">
+            <summary>Details: timeline, trust cues, and local history</summary>
+            <div class="grid grid-3 dashboard-cards">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📈</span>
+                <span class="mini-label">Evidence timeline</span>
+              </div>
+              <canvas id="dashboardChart" class="chart" height="230" role="img" aria-label="Risk score timeline"></canvas>
+              <div class="chart-toolbar"><button class="btn ghost chart-reset" type="button" data-reset-chart="dashboardChart">Reset zoom</button></div>
+              <p id="dashboardChartSummary" class="chart-summary">Risk-score timeline summary will appear after data loads.</p>
+              <details id="dashboardChartTable" class="chart-data-table"><summary>View data table</summary><div></div></details>
+              <p class="chart-help">Keyboard: Arrow keys pan, +/− zoom, Home reset. Hover a point, drag to pan, or use Reset zoom.</p>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">✅</span>
+                <span class="mini-label">Why this result is trustworthy</span>
+              </div>
+              <ul id="qualityList" class="feature-list">
+                <li><strong>Evidence state:</strong> values, thresholds, risks, and mission profile stay locked together.</li>
+                <li><strong>Rules you can repeat:</strong> every output shows the rules that actually fired.</li>
+                <li><strong>Visible uncertainty:</strong> unsupported hazards stay explicit without burying the workflow.</li>
+                <li><strong>Audited exports:</strong> briefs, CSVs, and JSONs carry a local review trail.</li>
+              </ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📒</span>
+                <span class="mini-label">History snapshot</span>
+              </div>
+              <div class="activity-stack">
+                <div>
+                  <span class="metric-label">Last export</span>
+                  <strong id="lastExportLabel" class="metric-value small">None yet</strong>
+                </div>
+                <div>
+                  <span class="metric-label">Alert entries</span>
+                  <strong id="alertCountLabel" class="metric-value small">0</strong>
+                </div>
+                <div>
+                  <span class="metric-label">Notes / audit entries</span>
+                  <strong id="auditCountLabel" class="metric-value small">0</strong>
+                </div>
+              </div>
+              <div id="recentActivity" class="activity-feed"></div>
+            </article>
+          </div>
+          </details>
+
+          <div class="panel next-action-panel">
+            <div>
+              <span class="mini-label">Recommended next action</span>
+              <h3 id="nextActionTitle">Review evidence state</h3>
+              <p id="nextActionText">The current state is still loading.</p>
+            </div>
+            <div class="next-action-buttons">
+              <button class="btn" type="button" data-drawer="advanced">Why this label?</button>
+              <button class="btn" type="button" data-drawer="advanced">History</button>
+              <button class="btn btn-primary" type="button" data-page="briefs">Generate brief</button>
+            </div>
+          </div>
+        </section>
+
+        
+
+        <section id="mission" class="page" aria-labelledby="missionHeading">
+          <div class="module-head panel">
+            <div class="module-symbol">🛰️</div>
+            <div>
+              <span class="mini-label">Mission impact</span>
+              <h2 id="missionHeading">Map the current label to a mission profile, subsystem impacts, and gaps.</h2>
+              <p>Choose a preset and orbit first; edit details only when you need more context.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🧭</span>
+                <span class="mini-label">Mission profile</span>
+              </div>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>Preset</span>
+                  <select id="missionPreset"></select>
+                </label>
+                <label class="field">
+                  <span>Orbit class</span>
+                  <select id="orbitClass">
+                    <option>LEO</option>
+                    <option>Polar LEO</option>
+                    <option>MEO</option>
+                    <option>GEO</option>
+                    <option>Lunar</option>
+                    <option>Interplanetary</option>
+                    <option>Ground</option>
+                    <option>Human EVA</option>
+                    <option>Unknown</option>
+                  </select>
+                </label>
+
+                <details id="missionDetails" class="inline-details field wide">
+                  <summary>Edit mission details</summary>
+                  <div class="form-grid">
+                    <label class="field">
+                      <span>Mission name</span>
+                      <input id="missionName" type="text" value="LEO CubeSat Demo" />
+                    </label>
+                    <label class="field">
+                      <span>Altitude km</span>
+                      <input id="altitudeKm" type="number" min="0" step="1" value="500" />
+                    </label>
+                    <label class="field">
+                      <span>Communications</span>
+                      <input id="communications" type="text" value="UHF, S-band" />
+                    </label>
+                    <label class="field">
+                      <span>Critical operations during selected outlook window</span>
+                      <input id="criticalOps" type="text" value="downlink, imaging" />
+                    </label>
+                    <label class="field">
+                      <span>Subsystem focus</span>
+                      <select id="subsystemFocus">
+                        <option>All subsystems</option>
+                        <option>Communications</option>
+                        <option>Navigation / GNSS</option>
+                        <option>Orbit / drag</option>
+                        <option>ADCS / GNC</option>
+                        <option>Payload schedule</option>
+                        <option>Radiation / human safety</option>
+                      </select>
+                    </label>
+                    <label class="field wide">
+                      <span>Mission notes</span>
+                      <textarea id="missionNotes" rows="3">Training profile for mission-impact discussion.</textarea>
+                    </label>
+                  </div>
+                </details>
+              </div>
+              <div class="button-row mission-buttons">
+                <button id="saveMissionPresetBtn" class="btn" type="button">Save mission preset</button>
+                <button id="resetMissionPresetBtn" class="btn ghost" type="button">Reset to demo profile</button>
+              </div>
+              <div id="missionValidation" class="validation-list" aria-live="polite"></div>
+            </article>
+
+            <article class="panel twin-visual-card">
+              <div class="panel-topline">
+                <span class="module-icon">🧩</span>
+                <span class="mini-label">Mission fit summary</span>
+              </div>
+              <div id="missionLockStrip" class="lock-strip" hidden>
+                <strong>Scope lock active</strong>
+                <span>Some mission-critical hazards require other validated tools or authorities.</span>
+              </div>
+              <div id="missionFitVisual" class="mission-fit-visual" aria-label="Mission fit coverage lanes">
+                <div class="empty-state">Mission coverage lanes will appear after evidence loads.</div>
+              </div>
+              <h3 id="missionFitTitle">Mission impact summary available.</h3>
+              <p id="missionFitText" class="muted">Mission coverage is being calculated.</p>
+              <div id="coverageBadges" class="chip-list"></div>
+            </article>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">✅</span>
+                <span class="mini-label">What we know</span>
+              </div>
+              <ul id="whatWeKnow" class="feature-list"></ul>
+            </article>
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🔒</span>
+                <span class="mini-label">What we do not know</span>
+              </div>
+              <ul id="whatWeDontKnow" class="feature-list"></ul>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-topline">
+              <span class="module-icon">🧮</span>
+              <span class="mini-label">Subsystem impact summary</span>
+            </div>
+            <div class="severity-legend" aria-label="Severity legend">
+                <span class="severity low">Low</span>
+                <span class="severity watch">Watch</span>
+                <span class="severity elevated">Elevated</span>
+                <span class="severity high">High</span>
+                <span class="severity unsupported-critical">Unsupported critical</span>
+              </div>
+              <div id="impactCards" class="impact-cards" aria-live="polite"></div>
+              <div class="table-wrap impact-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Subsystem</th>
+                    <th>Hazard link</th>
+                    <th>Severity</th>
+                    <th>Confidence</th>
+                    <th>Training interpretation</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="impactRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        
+
+        <section id="replay" class="page" aria-labelledby="replayHeading">
+          <div class="module-head panel">
+            <div class="module-symbol">▶️</div>
+            <div>
+              <span class="mini-label" data-term="replayTab">Replay</span>
+              <h2 id="replayHeading">Follow a guided storm story, then apply any frame to Monitor.</h2>
+              <p>Use Play/Pause, inspect the timeline, and open What-if controls only when needed.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">▶️</span>
+                <span class="mini-label">Scenario controls</span>
+              </div>
+              <div class="form-grid compact">
+                <label class="field wide">
+                  <span data-term="sharedScenario">Training scenario</span>
+                  <select id="scenarioSelect"></select>
+                </label>
+                <div id="scenarioDescription" class="helper-box wide">Scenario description will appear here.</div>
+                <label class="field">
+                  <span data-term="replayFrame">Frame</span>
+                  <input id="frameSlider" type="range" min="0" max="95" step="1" value="0" />
+                </label>
+                <label class="field">
+                  <span>Playback speed</span>
+                  <select id="playbackSpeed">
+                    <option value="1200">Slow</option>
+                    <option value="700" selected>Normal</option>
+                    <option value="320">Fast</option>
+                  </select>
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="playReplayBtn" class="btn btn-primary" type="button" aria-pressed="false">Play</button>
+                <button id="stepReplayBtn" class="btn" type="button">Step</button>
+                <button id="applyReplayFrameBtn" class="btn" type="button" data-term="replayFrame"><span class="button-label">Apply frame to Monitor</span></button>
+                <button id="resetReplayBtn" class="btn ghost" type="button">Reset</button>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🧪</span>
+                <span class="mini-label">Optional what-if drawer</span>
+              </div>
+              <details class="inline-details">
+                <summary>Open what-if controls</summary>
+                <div class="form-grid compact">
+                <label class="field">
+                  <span>Kp offset <output id="whatIfKpOut" for="whatIfKp">+0.0</output></span>
+                  <input id="whatIfKp" type="range" min="-2" max="2" step="0.1" value="0" />
+                </label>
+                <label class="field">
+                  <span>Bz shift nT <output id="whatIfBzOut" for="whatIfBz">+0.0</output></span>
+                  <input id="whatIfBz" type="range" min="-10" max="10" step="0.5" value="0" />
+                  <small class="field-help">Negative Bz shift = more southward / usually more geoeffective in this simplified model.</small>
+                </label>
+                <label class="field">
+                  <span>Speed change <output id="whatIfSpeedOut" for="whatIfSpeed">+0%</output></span>
+                  <input id="whatIfSpeed" type="range" min="-30" max="35" step="1" value="0" />
+                </label>
+                <label class="check-row">
+                  <input id="whatIfShock" type="checkbox" />
+                  <span data-term="cmeShock">Force shock context flag</span>
+                </label>
+                <button id="resetReplayModifiersBtn" class="btn ghost wide" type="button">Reset what-if modifiers</button>
+                </div>
+              </details>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📍</span>
+                <span class="mini-label">Current frame</span>
+              </div>
+              <div id="replayMetrics" class="activity-stack"></div>
+              <div id="replayDelta" class="helper-box">Delta metrics will appear after a scenario frame is applied.</div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-topline">
+              <span class="module-icon">📈</span>
+              <span class="mini-label">Interactive replay chart</span>
+            </div>
+            <canvas id="replayChart" class="chart tall" height="330" role="img" aria-label="Replay composite chart"></canvas>
+            <div class="chart-toolbar"><button class="btn ghost chart-reset" type="button" data-reset-chart="replayChart">Reset zoom</button></div>
+            <p id="replayChartSummary" class="chart-summary">Replay chart summary will appear after data loads.</p>
+            <details id="replayChartTable" class="chart-data-table"><summary>View data table</summary><div></div></details>
+            <p class="chart-help">Keyboard: Arrow keys pan, +/− zoom, Home reset. Hover or focus the chart to inspect; drag to pan; reset restores the full story.</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-topline">
+              <span class="module-icon">🚩</span>
+              <span class="mini-label">Scenario markers</span>
+            </div>
+            <div id="replayMarkers" class="marker-list"></div>
+          </article>
+        </section>
+
+        <section id="briefs" class="page" aria-labelledby="briefsHeading">
+          <div class="module-head panel">
+            <div class="module-symbol">📄</div>
+            <div>
+              <span class="mini-label">Briefs</span>
+              <h2 id="briefsHeading">Generate, edit, preview, copy, and export scoped briefs.</h2>
+              <p>Brief text is built from the historical evidence state and remains editable before export.</p>
+            </div>
+            <div class="small-pill cyan">Computed facts only</div>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📝</span>
+                <span class="mini-label">Brief options</span>
+              </div>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>Audience</span>
+                  <select id="briefAudience">
+                    <option>General public / beginner</option>
+                    <option>Space-weather instruction</option>
+                    <option>Operations rehearsal</option>
+                    <option>Executive summary</option>
+                    <option>Research triage</option>
+                    <option>CubeSat & small-mission rehearsal</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Style</span>
+                  <select id="briefStyle">
+                    <option value="concise">Concise executive snapshot</option>
+                    <option value="detailed">Detailed evidence handoff</option>
+                  </select>
+                </label>
+                <label class="check-row">
+                  <input id="includeImpacts" type="checkbox" checked />
+                  <span>Include subsystem impact matrix</span>
+                </label>
+                <label class="check-row">
+                  <input id="includeActions" type="checkbox" checked />
+                  <span>Include training action queue</span>
+                </label>
+                <label class="check-row">
+                  <input id="includeLimits" type="checkbox" checked disabled />
+                  <span>Include full educational limits</span>
+                </label>
+              </div>
+
+              <div class="button-row">
+                <button id="generateBriefBtn" class="btn btn-primary" type="button" data-term="missionBrief"><span class="button-label">Generate brief</span></button>
+                <button id="copyBriefBtn" class="btn" type="button">Copy text</button>
+                <button id="exportBriefMarkdownBtn" class="btn" type="button" data-term="missionBrief"><span class="button-label">Export Markdown</span></button>
+                <button id="exportBriefHtmlBtn" class="btn" type="button" data-term="missionBrief"><span class="button-label">Export HTML</span></button>
+              </div>
+
+              <div class="helper-box">
+                <strong>Limits stay attached to exported briefs.</strong> On screen, use the concise cue; exported files include the full educational limits.
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📌</span>
+                <span class="mini-label">Historical evidence summary</span>
+              </div>
+              <div id="briefEvidenceSummary" class="activity-stack"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-topline">
+              <span class="module-icon">📄</span>
+              <span class="mini-label" data-term="missionBrief">Generated brief</span>
+            </div>
+            <div class="brief-tabs" role="tablist" aria-label="Brief editor tabs">
+              <button id="briefEditTab" class="brief-tab active" type="button" role="tab" aria-selected="true" aria-controls="briefEditPane" data-brief-tab="edit">Edit</button>
+              <button id="briefPreviewTab" class="brief-tab" type="button" role="tab" aria-selected="false" aria-controls="briefPreviewPane" data-brief-tab="preview">Preview</button>
+            </div>
+            <div id="briefEditPane" class="brief-pane active" role="tabpanel" aria-labelledby="briefEditTab">
+              <textarea id="briefText" class="brief-text" rows="18" spellcheck="false" aria-label="Generated brief editor"></textarea>
+            </div>
+            <div id="briefPreviewPane" class="brief-pane" role="tabpanel" aria-labelledby="briefPreviewTab" hidden>
+              <div id="briefPreview" class="brief-preview"></div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <aside id="advancedDrawer" class="scope-drawer advanced-drawer" aria-hidden="true" inert aria-label="Advanced inputs, rules, history, exports, and settings" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div>
+        <span class="mini-label">Advanced &amp; history</span>
+        <h2>Inputs, rules, alert history, provenance, and local settings.</h2>
+      </div>
+      <button id="closeAdvancedDrawer" class="icon-btn" type="button" aria-label="Close advanced drawer">×</button>
+    </div>
+    <div class="drawer-body advanced-body">
+      <section id="fusion" class="drawer-section" aria-labelledby="fusionHeading">
+          <div class="module-head panel">
+            <div class="module-symbol">📡</div>
+            <div>
+              <span class="mini-label">Archive source status</span>
+              <h2 id="fusionHeading">Historical archive, coverage, rules, and charts.</h2>
+              <p>
+                Historical archive is the only analytical source. Demo/manual and replay controls remain training sandboxes and are excluded from historical evidence, exports, and model inputs.
+              </p>
+            </div>
+            <div class="source-toggle" role="tablist" aria-label="Analytical source mode">
+              <button class="source-btn active" role="tab" data-source="historical" type="button" aria-selected="true" aria-pressed="true">Historical archive only</button>
+            </div>
+          </div>
+
+          <article id="advancedModeSummary" class="panel compact-panel advanced-summary">
+            <div class="panel-topline">
+              <span class="module-icon">🧭</span>
+              <span class="mini-label">Active source summary</span>
+            </div>
+            <div class="output-grid">
+              <div>
+                <span class="metric-label">Mode</span>
+                <strong id="advancedModeLabel" class="metric-value small">—</strong>
+              </div>
+              <div>
+                <span class="metric-label">Model label</span>
+                <strong id="advancedModelLabel" class="metric-value small">—</strong>
+              </div>
+              <div>
+                <span class="metric-label">Timestamp</span>
+                <strong id="advancedTimestampLabel" class="metric-value small">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <section class="mode-panel" data-mode-panel="historical" aria-labelledby="historicalArchivePanelTitle">
+            <article class="panel compact-panel">
+              <div class="panel-topline">
+                <span class="module-icon">🗄️</span>
+                <span id="historicalArchivePanelTitle" class="mini-label" data-term="pastRange">Historical archive source status</span>
+              </div>
+              <p class="muted">Archive rows are loaded through the Electron IPC archive query layer. Relative windows end at <code>archiveAsOfUtc</code>; current/live rows are excluded.</p>
+              <div id="archiveStatusLine" class="helper-box">Archive status pending.</div>
+              <div id="archiveCoverageChips" class="chip-list"></div>
+              <div class="button-row">
+                <button id="loadArchiveWindowBtn" class="btn btn-primary" type="button">Load archive window</button>
+                <button id="openArchiveFolderBtn" class="btn" type="button">Open archive folder</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="mode-panel" data-mode-panel="live" aria-labelledby="liveEvidencePanelTitle">
+            <article class="panel compact-panel">
+              <div class="panel-topline">
+                <span class="module-icon">🛰️</span>
+                <span id="liveEvidencePanelTitle" class="mini-label" data-term="dataCoverage">Live feeds disabled in historical-only build</span>
+              </div>
+              <p class="muted">Rolling current feeds are intentionally disabled for this historical-only build. Use the archive loader above.</p>
+              <div id="feedQualityChips" class="chip-list"></div>
+              <div id="liveAlertStrip" class="helper-box"><span data-term="officialSwpcAlert">Official alert products</span> are included only when present in the selected archive rows.</div>
+              <div class="button-row">
+                <button id="advancedForceRefreshBtn" class="btn btn-primary" type="button">Live refresh disabled</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="mode-panel" data-mode-panel="manual" aria-labelledby="manualPanelTitle" hidden aria-hidden="true">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🎚️</span>
+                <span id="manualPanelTitle" class="mini-label" data-term="simulatedData">Demo/manual simulation controls</span>
+              </div>
+              <p class="muted">Manual values are for education or what-if training only. Charts generated from these values are dashed and watermarked as simulated.</p>
+
+              <div id="manualPresetCards" class="preset-card-row" aria-label="Manual simulation presets">
+                <button class="preset-card" type="button" data-manual-preset-card="quiet"><strong>Quiet</strong><span>Low Kp and mild solar wind.</span></button>
+                <button class="preset-card" type="button" data-manual-preset-card="watch"><strong>Watch rehearsal</strong><span>Southward Bz with educational watch-level Kp.</span></button>
+                <button class="preset-card" type="button" data-manual-preset-card="storm"><strong>Storm rehearsal</strong><span>High speed, density compression, and shock flag.</span></button>
+              </div>
+
+              <div class="form-grid compact">
+                <label class="field wide">
+                  <span>Demo preset</span>
+                  <select id="manualPreset">
+                    <option value="">Custom values</option>
+                    <option value="quiet">Quiet</option>
+                    <option value="watch">Watch rehearsal</option>
+                    <option value="storm">Storm rehearsal</option>
+                  </select>
+                </label>
+              </div>
+
+              <details id="manualAdvancedValues" class="inline-details" open>
+                <summary>Show advanced values</summary>
+                <div class="form-grid">
+                <label class="field">
+                  <span data-term="kp">Geomagnetic index (Kp) <output id="manualKpOut" for="manualKp">3.0</output></span>
+                  <input id="manualKp" type="range" min="0" max="9" step="0.1" value="3" />
+                </label>
+                <label class="field">
+                  <span data-term="solarWindSpeed">Solar-wind speed km/s <output id="manualSpeedOut" for="manualSpeed">450</output></span>
+                  <input id="manualSpeed" type="range" min="250" max="900" step="5" value="450" />
+                </label>
+                <label class="field">
+                  <span data-term="density">Plasma density cm⁻³ <output id="manualDensityOut" for="manualDensity">6.0</output></span>
+                  <input id="manualDensity" type="range" min="0" max="35" step="0.1" value="6" />
+                </label>
+                <label class="field">
+                  <span data-term="bz">Bz minimum nT <output id="manualBzOut" for="manualBz">-3.0</output></span>
+                  <input id="manualBz" type="range" min="-30" max="20" step="0.1" value="-3" />
+                </label>
+                <label class="field">
+                  <span data-term="bzDuration">Southward Bz duration min <output id="manualDurationOut" for="manualDuration">15</output></span>
+                  <input id="manualDuration" type="range" min="0" max="180" step="1" value="15" />
+                </label>
+                <label class="field">
+                  <span data-term="bt">Bt max nT <output id="manualBtOut" for="manualBt">8.0</output></span>
+                  <input id="manualBt" type="range" min="0" max="40" step="0.1" value="8" />
+                </label>
+                <label class="field">
+                  <span data-term="goesXray">GOES X-ray flux W/m²</span>
+                  <input id="manualXray" type="number" min="0" step="0.0000001" value="0.000001" />
+                </label>
+                <label class="check-row">
+                  <input id="manualShock" type="checkbox" />
+                  <span data-term="cmeShock">Simulated recent shock / CME-arrival context flag</span>
+                </label>
+                </div>
+              </details>
+
+              <div id="lastLiveCheck" class="helper-box">
+                <strong>Training sandbox:</strong> manual values are excluded from historical archive analysis.
+              </div>
+            </article>
+          </section>
+
+          <section class="mode-panel" data-mode-panel="replay" aria-labelledby="replayAppliedPanelTitle" hidden aria-hidden="true">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">▶️</span>
+                <span id="replayAppliedPanelTitle" class="mini-label" data-term="replayFrame">Replay frame applied</span>
+              </div>
+              <div id="replayAppliedSummary" class="activity-stack"></div>
+              <div class="button-row">
+                <button class="btn btn-primary" type="button" data-page="replay">Open Replay controls</button>
+                <button class="btn" type="button" data-source-return="live">Return to live evidence</button>
+                <button class="btn ghost" type="button" data-source-return="manual">Return to demo/manual</button>
+              </div>
+            </article>
+          </section>
+
+          <article class="panel compact-panel">
+            <div class="panel-topline">
+              <span class="module-icon">⚡</span>
+              <span class="mini-label">Model output, fired rules, and action queue</span>
+            </div>
+            <div id="fusionRiskCard" class="output-card risk-calm">
+              <span class="risk-kicker">Educational model label</span>
+              <span class="risk-word">Educational Calm</span>
+              <span id="fusionRiskNote">Quiet in this model</span>
+            </div>
+
+            <div class="output-grid">
+              <div>
+                <span class="metric-label">Model confidence</span>
+                <strong id="fusionConfidence" class="metric-value small">—</strong>
+              </div>
+              <div>
+                <span class="metric-label">Rule score</span>
+                <strong id="fusionProbability" class="metric-value small">—</strong>
+              </div>
+              <div>
+                <span class="metric-label">Archive coverage / mode</span>
+                <strong id="fusionCoverage" class="metric-value small">Manual</strong>
+              </div>
+            </div>
+
+            <div class="two-column-list">
+              <div>
+                <h3>Triggered thresholds</h3>
+                <div id="firedRules" class="chip-list"></div>
+              </div>
+              <div>
+                <h3>Action queue</h3>
+                <ol id="fusionActions" class="action-list"></ol>
+              </div>
+            </div>
+          </article>
+
+          <div class="grid grid-3 chart-grid" id="advancedChartGrid">
+            <article class="panel">
+              <div class="panel-topline"><span class="mini-label">Kp with educational threshold bands</span></div>
+              <canvas id="kpChart" class="chart" height="230" role="img" aria-label="Kp index chart with threshold bands"></canvas>
+              <div class="chart-toolbar"><button class="btn ghost chart-reset" type="button" data-reset-chart="kpChart">Reset zoom</button></div>
+              <p id="kpChartSummary" class="chart-summary">Kp chart summary will appear after data loads.</p>
+              <details id="kpChartTable" class="chart-data-table"><summary>View data table</summary><div></div></details>
+              <p class="chart-help">Keyboard: Arrow keys pan, +/− zoom, Home reset. Thresholds are educational model thresholds, not official watches.</p>
+            </article>
+            <article class="panel">
+              <div class="panel-topline"><span class="mini-label">Bz southward evidence</span></div>
+              <canvas id="bzChart" class="chart" height="230" role="img" aria-label="Bz southward evidence chart"></canvas>
+              <div class="chart-toolbar"><button class="btn ghost chart-reset" type="button" data-reset-chart="bzChart">Reset zoom</button></div>
+              <p id="bzChartSummary" class="chart-summary">Bz chart summary will appear after data loads.</p>
+              <details id="bzChartTable" class="chart-data-table"><summary>View data table</summary><div></div></details>
+              <p class="chart-help">Keyboard: Arrow keys pan, +/− zoom, Home reset. Southward watch: Bz ≤ -5 nT; strong: Bz ≤ -10 nT.</p>
+            </article>
+            <article class="panel">
+              <div class="panel-topline"><span class="mini-label">Solar-wind speed</span></div>
+              <canvas id="speedChart" class="chart" height="230" role="img" aria-label="Solar-wind speed chart"></canvas>
+              <div class="chart-toolbar"><button class="btn ghost chart-reset" type="button" data-reset-chart="speedChart">Reset zoom</button></div>
+              <p id="speedChartSummary" class="chart-summary">Solar-wind speed chart summary will appear after data loads.</p>
+              <details id="speedChartTable" class="chart-data-table"><summary>View data table</summary><div></div></details>
+              <p class="chart-help">Keyboard: Arrow keys pan, +/− zoom, Home reset. Watch threshold: 500 km/s; high-speed threshold: 700 km/s.</p>
+            </article>
+          </div>
+        </section>
+      <section id="ledger" class="drawer-section" aria-labelledby="ledgerHeading">
+          <div class="module-head panel">
+            <div class="module-symbol">📒</div>
+            <div>
+              <span class="mini-label">History &amp; exports</span>
+              <h2 id="ledgerHeading">History, alert rules, notes, provenance, scenario sharing, and local settings.</h2>
+              <p>Brief exports live in Briefs; this drawer keeps evidence, CSV/JSON history, and app settings together.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🚦</span>
+                <span class="mini-label">Local app alert rules</span>
+              </div>
+              <div class="form-grid compact">
+                <label class="field">
+                  <span>Kp alert threshold</span>
+                  <input id="alertKp" aria-describedby="alertKpError" type="number" min="0" max="9" step="0.1" />
+                  <small id="alertKpError" class="field-error">Allowed range: 0–9.</small>
+                </label>
+                <label class="field">
+                  <span>Bz threshold nT</span>
+                  <input id="alertBz" aria-describedby="alertBzError" type="number" min="-40" max="20" step="0.1" />
+                  <small id="alertBzError" class="field-error">Allowed range: -40 to 20 nT.</small>
+                </label>
+                <label class="field">
+                  <span>Bz duration threshold min</span>
+                  <input id="alertBzDuration" aria-describedby="alertBzDurationError" type="number" min="0" max="240" step="1" />
+                  <small id="alertBzDurationError" class="field-error">Allowed range: 0–240 min.</small>
+                </label>
+                <label class="field">
+                  <span>Speed threshold km/s</span>
+                  <input id="alertSpeed" aria-describedby="alertSpeedError" type="number" min="250" max="1200" step="5" />
+                  <small id="alertSpeedError" class="field-error">Allowed range: 250–1200 km/s.</small>
+                </label>
+                <label class="field">
+                  <span>Stale data minutes</span>
+                  <input id="alertStale" aria-describedby="alertStaleError" type="number" min="5" max="360" step="5" />
+                  <small id="alertStaleError" class="field-error">Allowed range: 5–360 min.</small>
+                </label>
+                <label class="field">
+                  <span>Dedup minutes</span>
+                  <input id="alertDedup" aria-describedby="alertDedupError" type="number" min="0" max="240" step="5" />
+                  <small id="alertDedupError" class="field-error">Allowed range: 0–240 min.</small>
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="evaluateAlertsBtn" class="btn btn-primary" type="button">Evaluate current state</button>
+                <input id="userNoteText" class="note-input" type="text" placeholder="Add an optional note…" aria-label="User note" />
+                <button id="addAuditBtn" class="btn" type="button">Add note</button>
+                <button id="clearAlertsBtn" class="btn ghost" type="button">Clear alerts</button>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📦</span>
+                <span class="mini-label"><span data-term="exportJson">Evidence exports</span> &amp; <span data-term="sharedScenario">scenario sharing</span></span>
+              </div>
+              <p class="muted">
+                Use Briefs for HTML/Markdown brief exports. Use JSON/CSV here for local evidence history.
+              </p>
+              <div class="export-grid">
+                <button id="exportHtmlBtn" class="btn btn-primary" type="button">Open Briefs</button>
+                <button id="exportJsonBtn" class="btn" type="button" data-term="exportJson"><span class="button-label">Export JSON evidence</span></button>
+                <button id="exportCsvBtn" class="btn" type="button">Export CSV history</button>
+                <button id="copyTokenBtn" class="btn" type="button" data-term="sharedScenario"><span class="button-label">Share scenario</span></button>
+              </div>
+              <div class="helper-box">
+                <strong data-term="educationalOnly">Educational estimate:</strong> verify <span data-term="officialVerification">official sources</span> for real decisions.
+              </div>
+              <div class="helper-box privacy-note">
+                <strong>Local-first privacy:</strong> evidence history, notes, settings, and <span data-term="scenarioToken">scenario tokens</span> stay on this device unless you copy or export them.
+                <div id="storageUsageLabel" class="muted">Storage use: calculating…</div>
+                <label class="check-row compact-check">
+                  <input id="reduceMotionToggle" type="checkbox" checked />
+                  <span>Reduce decorative motion</span>
+                </label>
+                <button id="clearLocalHistoryBtn" class="btn ghost" type="button">Clear local history only</button>
+              </div>
+              <details class="inline-details scenario-import">
+                <summary><span data-term="scenarioToken">Import shared scenario</span></summary>
+                <textarea id="scenarioTokenInput" rows="3" aria-label="Shared scenario token or JSON" placeholder="Paste a shared scenario token or JSON here"></textarea>
+                <div class="button-row">
+                  <button id="importScenarioBtn" class="btn" type="button">Preview &amp; import</button>
+                  <button id="openDataFolderBtn" class="btn ghost" type="button">Settings folder</button>
+                  <button id="resetAppStateBtn" class="btn ghost" type="button">Reset app state</button>
+                </div>
+                <p id="scenarioImportStatus" class="muted">Imported scenarios are validated before they replace current demo/manual, mission, alert, or replay values.</p>
+              </details>
+            </article>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">📣</span>
+                <span class="mini-label">Recent alerts</span>
+              </div>
+              <div id="alertList" class="ledger-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-topline">
+                <span class="module-icon">🧾</span>
+                <span class="mini-label" data-term="auditTrail">Notes / audit trail</span>
+              </div>
+              <div id="auditFilterChips" class="filter-chips" role="tablist" aria-label="Audit trail filters">
+                <button class="filter-chip active" type="button" data-audit-filter="all" aria-selected="true">All</button>
+                <button class="filter-chip" type="button" data-audit-filter="DATA">Data</button>
+                <button class="filter-chip" type="button" data-audit-filter="MODE">Mode</button>
+                <button class="filter-chip" type="button" data-audit-filter="MISSION">Mission</button>
+                <button class="filter-chip" type="button" data-audit-filter="ALERT">Alert</button>
+                <button class="filter-chip" type="button" data-audit-filter="EXPORT">Export</button>
+                <button class="filter-chip" type="button" data-audit-filter="NOTE">Notes</button>
+              </div>
+              <div id="auditList" class="ledger-list"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-topline">
+              <span class="module-icon">🔎</span>
+              <span class="mini-label" data-term="provenance">Provenance</span>
+            </div>
+            <div id="provenanceCards" class="provenance-grid"></div>
+          </article>
+        </section>
+    </div>
+  </aside>
+
+  <aside id="scopeDrawer" class="scope-drawer" aria-hidden="true" inert aria-label="About and limits" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div>
+        <span class="mini-label">About &amp; limits</span>
+        <h2><span data-term="educationalOnly">Educational, not official.</span> Important limits stay attached to exports.</h2>
+      </div>
+      <button id="closeScopeDrawer" class="icon-btn" type="button" aria-label="Close About and limits">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <article class="drawer-card">
+        <h3>Coverage at a glance</h3>
+        <p>
+          Fully modeled for geomagnetic storm impact proxy and threshold-based training triage while keeping high-risk blind spots visible.
+        </p>
+        <ul>
+          <li>Clear geomagnetic risk labels for training and triage conversations.</li>
+          <li>Mission-profile mapping with subsystem impact and coverage-gap notes.</li>
+          <li>Traceable alerts, provenance, local exports, and scoped briefing support.</li>
+        </ul>
+      </article>
+
+      <article class="drawer-card hard-limits">
+        <h3>Hard limits</h3>
+        <ul>
+          <li>No radiation dosage assessment.</li>
+          <li>No shielding calculations.</li>
+          <li>No single-event effects determination.</li>
+          <li>No crew-safety clearance.</li>
+          <li>No spacecraft command authority.</li>
+        </ul>
+      </article>
+
+      <article class="drawer-card">
+        <h3>Important limits</h3>
+        <p>
+          Use this app for learning, rehearsal, and scoped discussion only. Verify real forecasts, alerts, warnings, safety questions, and mission decisions with NOAA SWPC, authorized agencies, and official mission procedures.
+        </p>
+      </article>
+    </div>
+  </aside>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bottom-nav-item active" type="button" data-page="dashboard" aria-current="page">
+      <span>📊</span><strong data-term="monitorTab">Archive</strong>
+    </button>
+    <button class="bottom-nav-item" type="button" data-page="mission" aria-current="false">
+      <span>🛰️</span><strong data-term="missionTab">Mission</strong>
+    </button>
+    <button class="bottom-nav-item" type="button" data-page="replay" aria-current="false">
+      <span>▶️</span><strong data-term="replayTab">Replay</strong>
+    </button>
+    <button class="bottom-nav-item" type="button" data-page="briefs" aria-current="false">
+      <span>📄</span><strong data-term="briefsTab">Briefs</strong>
+    </button>
+    <button id="bottomMoreBtn" class="bottom-nav-item" type="button" data-drawer="advanced" aria-expanded="false" aria-controls="advancedDrawer">
+      <span>⚙️</span><strong>More</strong>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

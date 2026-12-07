@@ -1,0 +1,66 @@
+{
+  "name": "stormlens-archive",
+  "version": "3.4.0",
+  "description": "Archive-backed space-weather retrospective cockpit for training-grade mission discussion, source coverage review, model rationale, and scoped brief export.",
+  "main": "main.js",
+  "author": "StormLens Archive",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "pack:win": "electron-builder --win dir",
+    "start:cloudml-proxy": "node server/cloudml-forecast.js",
+    "test:syntax": "node --check renderer.js && node --check main.js && node --check preload.js && node --check server/cloudml-forecast.js && node --check server/historical-archive-store.js",
+    "test": "npm run test:syntax"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "edu.spaceweather.historicalshieldlite",
+    "productName": "StormLens Archive",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "styles.css",
+      "README.md",
+      "docs/**/*",
+      "server/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/stormlens-archive.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR-USERNAME/stormlens-archive/issues"
+  },
+  "homepage": "https://github.com/YOUR-USERNAME/stormlens-archive#readme",
+  "keywords": [
+    "space-weather",
+    "electron",
+    "gemini",
+    "historical-archive",
+    "machine-learning",
+    "education",
+    "hackathon"
+  ]
+}

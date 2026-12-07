@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+release/
+*.asar
+
+# Local AI/provider secrets — never commit or package real keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# App/runtime logs and local data
+shield-debug.log
+*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary patch/backup artifacts
+.patch_backups/
+*_patcher.py
+patch_*.py
+fix_*.py
+add_*_patch*.py
